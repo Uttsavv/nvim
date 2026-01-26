@@ -1,0 +1,39 @@
+# ---------------------------------------------------------
+# Neovim user configuration Git ignore
+# ---------------------------------------------------------
+
+# Lazy.nvim plugin downloads (auto-installed plugins)
+data/
+# or if you use the default stdpath naming:
+# ~/.local/share/nvim/lazy
+lazy/
+
+# Plugin state files
+lazy-lock.json
+
+# Local Neovim cache (sessions, swap, undo, backup)
+.cache/
+swap/
+undo/
+backup/
+
+# Mason (language servers, linters, formatters)
+mason/
+# Or the more explicit default:
+# ~/.local/share/nvim/mason/
+
+# LSP logs and diagnostic logs
+lsp.log
+*.log
+**/lsp.log
+
+# Any temporary session or view data
+session/
+view/
+
+# Compiled Treesitter grammars (they’re auto-generated)
+parser/
+
+# Ignore OS/mac/Windows metadata
+.DS_Store
+Thumbs.db
