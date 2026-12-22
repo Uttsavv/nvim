@@ -1,19 +1,7 @@
--- =====================================================================
---  Minimal Neovim config for Neovim 0.12+ (built-in vim.pack, LSP, ui2).
---  No external plugin manager. Five small plugins via vim.pack.
---  Needs: brew install jdtls tree-sitter-cli ripgrep fd
--- =====================================================================
-
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
 
--- ---------------------------------------------------------------------
--- Plugins (built-in package manager)
---   Add: put a URL below, then :restart     Update: :packupdate
---   Remove: delete the line, then :packdel <name>
---   Exact versions are pinned in nvim-pack-lock.json (commit it!)
--- ---------------------------------------------------------------------
--- Rebuild treesitter parsers whenever nvim-treesitter itself updates
+-- Plugins
 vim.api.nvim_create_autocmd("PackChanged", {
   callback = function(ev)
     if ev.data.spec.name == "nvim-treesitter" and ev.data.kind == "update" then
@@ -23,18 +11,16 @@ vim.api.nvim_create_autocmd("PackChanged", {
 })
 
 vim.pack.add({
-  "https://github.com/folke/tokyonight.nvim",   -- colorscheme
-  "https://github.com/lewis6991/gitsigns.nvim", -- git changes in the gutter
-  "https://github.com/folke/which-key.nvim",    -- shows keymaps after <leader>
-  "https://github.com/nvim-mini/mini.pairs",    -- auto-close () {} [] "" ''
-  { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" }, -- real syntax highlighting
+  "https://github.com/folke/tokyonight.nvim",
+  "https://github.com/lewis6991/gitsigns.nvim",
+  "https://github.com/folke/which-key.nvim",
+  "https://github.com/nvim-mini/mini.pairs",
+  { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" },
 })
 
 require("which-key").setup({ delay = 300 })
 require("mini.pairs").setup()
 
--- Treesitter: install parsers once (needs `brew install tree-sitter-cli`),
--- then turn on highlighting + indentation for any filetype that has one.
 require("nvim-treesitter").install({ "java", "xml", "json", "yaml", "bash", "lua", "markdown" })
 vim.api.nvim_create_autocmd("FileType", {
   callback = function(args)
@@ -43,6 +29,7 @@ vim.api.nvim_create_autocmd("FileType", {
     end
   end,
 })
+
 require("gitsigns").setup({
   on_attach = function(buf)
     local gs = require("gitsigns")
@@ -55,14 +42,11 @@ require("gitsigns").setup({
   end,
 })
 
--- Built-in extras shipped with Neovim (opt-in)
-pcall(function() require("vim._core.ui2").enable({}) end) -- new message/cmdline UI
-vim.cmd.packadd("nvim.undotree") -- :Undotree
-vim.cmd.packadd("nvim.difftool") -- :DiffTool dirA dirB
+pcall(function() require("vim._core.ui2").enable({}) end)
+vim.cmd.packadd("nvim.undotree")
+vim.cmd.packadd("nvim.difftool")
 
--- ---------------------------------------------------------------------
 -- Options
--- ---------------------------------------------------------------------
 local o = vim.opt
 o.number = true
 o.relativenumber = true
@@ -72,32 +56,30 @@ o.scrolloff = 8
 o.wrap = false
 o.splitright = true
 o.splitbelow = true
-o.winborder = "rounded"          -- rounded borders on hover/diagnostic popups
+o.winborder = "rounded"
 
-o.expandtab = true               -- spaces, not tabs
+o.expandtab = true
 o.tabstop = 4
 o.shiftwidth = 4
 o.smartindent = true
 
-o.ignorecase = true              -- case-insensitive search...
-o.smartcase = true               -- ...unless you type a capital
-o.inccommand = "split"           -- live preview of :s/foo/bar
+o.ignorecase = true
+o.smartcase = true
+o.inccommand = "split"
 
-o.clipboard = "unnamedplus"      -- yank/paste uses the system clipboard
-o.undofile = true                -- undo history survives closing the file
+o.clipboard = "unnamedplus"
+o.undofile = true
 o.swapfile = false
 o.updatetime = 250
 o.timeoutlen = 400
 o.list = true
 o.listchars = { tab = "» ", trail = "·", nbsp = "␣" }
 
--- Completion menus (insert mode + command line)
 o.completeopt = { "menuone", "noselect", "popup", "fuzzy" }
 o.wildmode = "noselect:lastused,full"
 o.wildoptions = { "pum", "fuzzy" }
 o.wildcharm = vim.keycode("<C-z>")
 
--- Command-line autocompletion: suggestions pop up as you type : / ?
 vim.api.nvim_create_autocmd("CmdlineChanged", {
   pattern = { ":", "/", "?" },
   callback = function() vim.fn.wildtrigger() end,
@@ -105,11 +87,9 @@ vim.api.nvim_create_autocmd("CmdlineChanged", {
 vim.keymap.set("c", "<Up>", function() return vim.fn.wildmenumode() == 1 and "<C-e><Up>" or "<Up>" end, { expr = true })
 vim.keymap.set("c", "<Down>", function() return vim.fn.wildmenumode() == 1 and "<C-e><Down>" or "<Down>" end, { expr = true })
 
-vim.cmd.colorscheme("tokyonight-night") -- built-ins to try: habamax, retrobox, sorbet, unokai
+vim.cmd.colorscheme("tokyonight-night")
 
--- ---------------------------------------------------------------------
--- Fuzzy file finding with :find (uses `fd`, respects .gitignore)
--- ---------------------------------------------------------------------
+-- Find & grep
 local file_cache
 function _G.FdFind(arg, _)
   file_cache = file_cache
@@ -118,22 +98,17 @@ function _G.FdFind(arg, _)
 end
 o.findfunc = "v:lua.FdFind"
 vim.api.nvim_create_autocmd("CmdlineEnter", {
-  callback = function() file_cache = nil end, -- refresh the file list each time
+  callback = function() file_cache = nil end,
 })
 
--- Project-wide search with :grep (uses ripgrep, results go to quickfix)
 o.grepprg = "rg --vimgrep --smart-case --hidden -g !.git"
 o.grepformat = "%f:%l:%c:%m"
 
--- File explorer (netrw, built in)
 vim.g.netrw_banner = 0
 
--- ---------------------------------------------------------------------
 -- Keymaps
--- ---------------------------------------------------------------------
 local map = vim.keymap.set
 
--- Files & search
 map("n", "-", vim.cmd.Explore, { desc = "File explorer (current dir)" })
 map("n", "<leader>pv", vim.cmd.Explore, { desc = "File explorer" })
 map("n", "<leader>ff", ":find ", { desc = "Find file (fuzzy)" })
@@ -151,7 +126,6 @@ map("n", "<leader>fw", function()
   vim.cmd("copen")
 end, { desc = "Grep word under cursor" })
 
--- Editing
 map("n", "<Esc>", "<cmd>nohlsearch<CR>")
 map("v", "J", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
 map("v", "K", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
@@ -160,7 +134,6 @@ map("v", ">", ">gv")
 map("n", "<C-d>", "<C-d>zz")
 map("n", "<C-u>", "<C-u>zz")
 
--- Windows
 map("n", "<C-h>", "<C-w>h")
 map("n", "<C-j>", "<C-w>j")
 map("n", "<C-k>", "<C-w>k")
@@ -168,13 +141,11 @@ map("n", "<C-l>", "<C-w>l")
 
 map("n", "<leader>u", "<cmd>Undotree<CR>", { desc = "Undo tree" })
 
--- Terminal
 map("n", "<leader>t", "<cmd>botright 12split | terminal<CR>", { desc = "Open terminal" })
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Leave terminal mode" })
 
--- Run the current file in a terminal split
 local runners = {
-  java = "java %s",        -- Java 11+ runs a single .java file directly
+  java = "java %s",
   python = "python3 %s",
   lua = "nvim -l %s",
 }
@@ -185,7 +156,6 @@ map("n", "<leader>r", function()
   vim.cmd("botright 12split | terminal " .. cmd:format(vim.fn.shellescape(vim.fn.expand("%:p"))))
 end, { desc = "Run current file" })
 
--- Diagnostics
 map("n", "gl", vim.diagnostic.open_float, { desc = "Line diagnostics" })
 map("n", "<leader>q", vim.diagnostic.setqflist, { desc = "All diagnostics → quickfix" })
 map("n", "<leader>dy", function()
@@ -197,7 +167,6 @@ map("n", "<leader>dy", function()
   vim.notify(#lines > 0 and "Copied diagnostics" or "No diagnostics here")
 end, { desc = "Copy line diagnostics" })
 
--- Completion menu: Tab/S-Tab to move, Enter to accept
 map("i", "<Tab>", function()
   if vim.fn.pumvisible() == 1 then return "<C-n>" end
   if vim.snippet.active({ direction = 1 }) then return "<cmd>lua vim.snippet.jump(1)<CR>" end
@@ -215,9 +184,7 @@ map("i", "<CR>", function()
   return "<CR>"
 end, { expr = true })
 
--- ---------------------------------------------------------------------
--- Diagnostics look
--- ---------------------------------------------------------------------
+-- Diagnostics
 vim.diagnostic.config({
   virtual_text = true,
   severity_sort = true,
@@ -232,9 +199,7 @@ vim.diagnostic.config({
   },
 })
 
--- ---------------------------------------------------------------------
--- LSP (servers live in ~/.config/nvim/lsp/<name>.lua)
--- ---------------------------------------------------------------------
+-- LSP
 vim.lsp.enable({ "jdtls" })
 
 vim.api.nvim_create_autocmd("LspAttach", {
@@ -243,8 +208,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
     local buf = args.buf
     local function bmap(lhs, rhs, desc) map("n", lhs, rhs, { buffer = buf, desc = desc }) end
 
-    -- Built-in defaults you already get: K hover, grn rename, gra code action,
-    -- grr references, gri implementation, gO symbols, <C-s> signature help (insert)
     bmap("gd", vim.lsp.buf.definition, "Go to definition")
     bmap("gD", vim.lsp.buf.declaration, "Go to declaration")
     bmap("<leader>f", function() vim.lsp.buf.format({ async = true }) end, "Format file")
@@ -254,8 +217,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
       vim.lsp.buf.code_action({ context = { only = { "source.organizeImports" } }, apply = true })
     end, "Organize imports")
 
-    -- Auto-popup completion while typing (not just after ".")
     if client:supports_method("textDocument/completion") then
+      -- trigger completion on every identifier character, not just "."
       local chars = {}
       for c in ("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_.@"):gmatch(".") do
         table.insert(chars, c)
@@ -266,14 +229,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
   end,
 })
 
--- ---------------------------------------------------------------------
--- Small quality-of-life autocmds
--- ---------------------------------------------------------------------
+-- Autocmds
 vim.api.nvim_create_autocmd("TextYankPost", {
-  callback = function() vim.hl.on_yank() end, -- flash yanked text
+  callback = function() vim.hl.on_yank() end,
 })
 
-vim.api.nvim_create_autocmd("BufReadPost", { -- reopen files where you left off
+vim.api.nvim_create_autocmd("BufReadPost", {
   callback = function(args)
     local mark = vim.api.nvim_buf_get_mark(args.buf, '"')
     if mark[1] > 0 and mark[1] <= vim.api.nvim_buf_line_count(args.buf) then
@@ -290,7 +251,7 @@ vim.api.nvim_create_autocmd("TermOpen", {
   end,
 })
 
--- Simple statusline: file, modified flag, diagnostics, filetype, position
+-- Statusline
 function _G.Statusline()
   local c = vim.diagnostic.count(0)
   local e, w = c[vim.diagnostic.severity.ERROR], c[vim.diagnostic.severity.WARN]
