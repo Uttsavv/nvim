@@ -210,12 +210,12 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
     bmap("gd", vim.lsp.buf.definition, "Go to definition")
     bmap("gD", vim.lsp.buf.declaration, "Go to declaration")
-    bmap("<leader>f", function() vim.lsp.buf.format({ async = true }) end, "Format file")
+    bmap("<leader>cf", function() vim.lsp.buf.format({ async = true }) end, "Code format")
     bmap("<leader>ca", vim.lsp.buf.code_action, "Code action")
-    bmap("<leader>rn", vim.lsp.buf.rename, "Rename")
-    bmap("<leader>oi", function()
+    bmap("<leader>cr", vim.lsp.buf.rename, "Code rename")
+    bmap("<leader>ci", function()
       vim.lsp.buf.code_action({ context = { only = { "source.organizeImports" } }, apply = true })
-    end, "Organize imports")
+    end, "Code imports (organize)")
 
     if client:supports_method("textDocument/completion") then
       -- trigger completion on every identifier character, not just "."

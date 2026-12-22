@@ -1,3 +1,15 @@
+-- check code against the same JDK that `java` runs (jdtls itself runs on brew's openjdk)
+local runtimes = {}
+local home = vim.trim(vim.fn.system({ "/usr/libexec/java_home" }))
+local release = io.open(home .. "/release")
+if vim.v.shell_error == 0 and release then
+  local major = release:read("*a"):match('JAVA_VERSION="(%d+)')
+  release:close()
+  if major then
+    runtimes = { { name = "JavaSE-" .. major, path = home, default = true } }
+  end
+end
+
 return {
   cmd = { "jdtls" },
   filetypes = { "java" },
@@ -8,6 +20,7 @@ return {
   end,
   settings = {
     java = {
+      configuration = { runtimes = runtimes },
       signatureHelp = { enabled = true },
       contentProvider = { preferred = "fernflower" },
       completion = {
