@@ -1,7 +1,7 @@
 -- =====================================================================
 --  Minimal Neovim config for Neovim 0.12+ (built-in vim.pack, LSP, ui2).
---  No external plugin manager. Three small plugins via vim.pack.
---  Java support: `brew install jdtls`, configured in lsp/jdtls.lua
+--  No external plugin manager. Five small plugins via vim.pack.
+--  Needs: brew install jdtls tree-sitter-cli ripgrep fd
 -- =====================================================================
 
 vim.g.mapleader = " "
@@ -13,13 +13,36 @@ vim.g.maplocalleader = " "
 --   Remove: delete the line, then :packdel <name>
 --   Exact versions are pinned in nvim-pack-lock.json (commit it!)
 -- ---------------------------------------------------------------------
+-- Rebuild treesitter parsers whenever nvim-treesitter itself updates
+vim.api.nvim_create_autocmd("PackChanged", {
+  callback = function(ev)
+    if ev.data.spec.name == "nvim-treesitter" and ev.data.kind == "update" then
+      vim.schedule(function() vim.cmd("TSUpdate") end)
+    end
+  end,
+})
+
 vim.pack.add({
   "https://github.com/folke/tokyonight.nvim",   -- colorscheme
   "https://github.com/lewis6991/gitsigns.nvim", -- git changes in the gutter
   "https://github.com/folke/which-key.nvim",    -- shows keymaps after <leader>
+  "https://github.com/nvim-mini/mini.pairs",    -- auto-close () {} [] "" ''
+  { src = "https://github.com/nvim-treesitter/nvim-treesitter", version = "main" }, -- real syntax highlighting
 })
 
 require("which-key").setup({ delay = 300 })
+require("mini.pairs").setup()
+
+-- Treesitter: install parsers once (needs `brew install tree-sitter-cli`),
+-- then turn on highlighting + indentation for any filetype that has one.
+require("nvim-treesitter").install({ "java", "xml", "json", "yaml", "bash", "lua", "markdown" })
+vim.api.nvim_create_autocmd("FileType", {
+  callback = function(args)
+    if pcall(vim.treesitter.start, args.buf) then
+      vim.bo[args.buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+    end
+  end,
+})
 require("gitsigns").setup({
   on_attach = function(buf)
     local gs = require("gitsigns")
