@@ -138,6 +138,9 @@ map("n", "<C-h>", "<C-w>h")
 map("n", "<C-j>", "<C-w>j")
 map("n", "<C-k>", "<C-w>k")
 map("n", "<C-l>", "<C-w>l")
+map("n", "<leader>x", function()
+  if not pcall(vim.cmd.close) then vim.notify("Last window: use :q to quit") end
+end, { desc = "Close split" })
 
 map("n", "<leader>u", "<cmd>Undotree<CR>", { desc = "Undo tree" })
 
