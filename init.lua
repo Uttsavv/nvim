@@ -153,6 +153,13 @@ local function toggle_terminal()
     vim.cmd.terminal()
     term_buf = vim.api.nvim_get_current_buf()
     vim.bo[term_buf].buflisted = false
+    vim.api.nvim_create_autocmd("TermClose", {
+      buffer = term_buf,
+      callback = function(ev)
+        term_buf = nil
+        vim.schedule(function() pcall(vim.api.nvim_buf_delete, ev.buf, { force = true }) end)
+      end,
+    })
   end
 end
 map({ "n", "t" }, "<C-\\>", toggle_terminal, { desc = "Toggle terminal" })
