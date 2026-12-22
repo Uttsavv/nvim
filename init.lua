@@ -141,7 +141,22 @@ map("n", "<C-l>", "<C-w>l")
 
 map("n", "<leader>u", "<cmd>Undotree<CR>", { desc = "Undo tree" })
 
-map("n", "<leader>t", "<cmd>botright 12split | terminal<CR>", { desc = "Open terminal" })
+local term_buf
+local function toggle_terminal()
+  local win = term_buf and vim.fn.bufwinid(term_buf) or -1
+  if win ~= -1 then return vim.api.nvim_win_hide(win) end
+  vim.cmd("botright 12split")
+  if term_buf and vim.api.nvim_buf_is_valid(term_buf) then
+    vim.api.nvim_win_set_buf(0, term_buf)
+    vim.cmd.startinsert()
+  else
+    vim.cmd.terminal()
+    term_buf = vim.api.nvim_get_current_buf()
+    vim.bo[term_buf].buflisted = false
+  end
+end
+map({ "n", "t" }, "<C-\\>", toggle_terminal, { desc = "Toggle terminal" })
+map("n", "<leader>t", toggle_terminal, { desc = "Toggle terminal" })
 map("t", "<Esc><Esc>", "<C-\\><C-n>", { desc = "Leave terminal mode" })
 
 local runners = {
